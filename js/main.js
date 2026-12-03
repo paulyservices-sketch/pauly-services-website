@@ -82,7 +82,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const worryFreeEl = form.querySelector('[name="worry_free"]');
-  const worryFree = worryFreeEl && worryFreeEl.checked ? 'Yes (+$47)' : 'No';
+  const worryFree = worryFreeEl && worryFreeEl.checked ? 'Yes (+$147)' : 'No';
 
   const name           = form.name.value.trim();
   const phone          = form.phone.value.trim();
