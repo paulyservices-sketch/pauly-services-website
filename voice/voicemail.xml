@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+  <Say voice="Polly.Matthew">Thanks for calling Pauly Services. We can't get to the phone right now. Please leave your name, your phone number, your address, and what's going on with your drain after the beep, and we'll call you back as soon as we can.</Say>
+  <Record maxLength="180" playBeep="true" timeout="8" action="voicemail-done.xml" method="GET" />
+  <Say voice="Polly.Matthew">We didn't hear a message. Please call back and leave a message. Goodbye.</Say>
+</Response>

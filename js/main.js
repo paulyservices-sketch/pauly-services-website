@@ -139,7 +139,7 @@ form.addEventListener('submit', async (e) => {
 
   // Send to Pauly Services Dashboard via Cloudflare tunnel → saves ticket locally + shows in dashboard
   try {
-    await fetch('https://red-sanyo-vision-arrangements.trycloudflare.com/api/book', {
+    await fetch('https://nexus-1.taila560af.ts.net/api/website-booking', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({

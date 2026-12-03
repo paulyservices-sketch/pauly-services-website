@@ -1,8 +1,27 @@
 (function () {
-  const ESTIMATOR_URL = "https://pauly-estimator-1075378753554.us-central1.run.app";
+  const ESTIMATOR_URL = "https://nexus-1.taila560af.ts.net";   // 2026-12-03: runs on the shop PC (was Google Cloud)
   const SITE_SOURCE   = "website-mi";
 
-  let state = { stage: "greeting", collected: {}, open: false };
+  let state = { stage: "greeting", collected: {}, open: false, offline: false, said: [] };
+
+  // 2026-12-03: when the shop PC is off, the chat takes a message instead and emails it (same as the booking form).
+  async function sendOfflineMessage(text) {
+    const keyEl = document.getElementById("w3f-key");
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: keyEl ? keyEl.value : "66dcbcda-24cd-4d22-8c49-87438db9e6a2",
+        subject: "Website chat message (chat was offline)",
+        from_name: "Pauly Services Website Chat",
+        message: text,
+        earlier: state.said.join(" | ") || "(none)",
+        submitted_at: new Date().toLocaleString("en-US", { timeZone: "America/Detroit" }),
+      }),
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || "send failed");
+  }
 
   const style = document.createElement("style");
   style.textContent = `
@@ -225,6 +244,22 @@
   async function handleSend(userText) {
     if (state.stage === "complete" || state.stage === "done") return;
     if (userText) addMsg("user", "You", userText);
+    if (userText) state.said.push(userText);
+    if (state.offline) {
+      if (!userText) return;
+      sendBtn.disabled = true;
+      input.disabled   = true;
+      try {
+        await sendOfflineMessage(userText);
+        addMsg("agent", "Andy", "Got it, thank you! We'll call you back as soon as we can. If it's urgent, call (810) 479-5806.");
+      } catch (e) {
+        addMsg("agent", "Andy", "Sorry, that didn't go through. Please call us at (810) 479-5806 or use the booking form below.");
+      } finally {
+        sendBtn.disabled = false;
+        input.disabled   = false;
+      }
+      return;
+    }
     sendBtn.disabled = true;
     input.disabled   = true;
     showTyping();
@@ -242,7 +277,8 @@
       }
     } catch (err) {
       hideTyping();
-      addMsg("agent", "Andy", "Hmm, something went wrong on our end. Please call us at (810) 479-5806 or try again.");
+      state.offline = true;
+      addMsg("agent", "Andy", "Our chat helper is off right now. Type your name, phone number, and what's going on in one message, and we'll call you back. Or call (810) 479-5806.");
     } finally {
       sendBtn.disabled = false;
       input.disabled   = false;
